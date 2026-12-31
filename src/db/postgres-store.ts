@@ -94,7 +94,24 @@ export class PostgresCampaignStore implements CampaignStore {
   async updateCampaign(campaign: Campaign): Promise<void> {
     await this.db
       .update(campaigns)
-      .set(campaign)
+      .set({
+        eventType: campaign.eventType,
+        program: campaign.program,
+        title: campaign.title,
+        eventDateTime: campaign.eventDateTime,
+        timezone: campaign.timezone,
+        audience: campaign.audience,
+        registrationGoal: campaign.registrationGoal,
+        paidBudget: campaign.paidBudget,
+        status: campaign.status,
+        planApprovedAt: campaign.planApprovedAt,
+        planApprovedByEmail: campaign.planApprovedByEmail,
+        launchedAt: campaign.launchedAt,
+        launchedByEmail: campaign.launchedByEmail,
+        createdByEmail: campaign.createdByEmail,
+        createdAt: campaign.createdAt,
+        updatedAt: campaign.updatedAt,
+      })
       .where(eq(campaigns.id, campaign.id));
   }
 

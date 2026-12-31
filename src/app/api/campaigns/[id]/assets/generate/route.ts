@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getCampaignService, handleServiceError } from "@/lib/api-helpers";
 import { requireMarketingUser } from "@/lib/auth";
 
+export const maxDuration = 60;
+
 export async function POST(
   _request: Request,
   context: { params: Promise<{ id: string }> }

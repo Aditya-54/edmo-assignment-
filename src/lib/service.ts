@@ -297,95 +297,79 @@ export class CampaignService {
     };
 
     const now = new Date().toISOString();
-    const assets: CampaignAsset[] = [];
 
-    for (const rec of selectedRecs) {
-      const generated = this.generator.generateAssetDraftWithMeta
-        ? await this.generator.generateAssetDraftWithMeta({
-            brief,
-            assetType: "ad_copy",
-            channel: rec.channel,
-          })
+    const generateOne = async (
+      assetType: "ad_copy" | "landing_page" | "registration_form",
+      channel?: (typeof selectedRecs)[number]["channel"]
+    ) =>
+      this.generator.generateAssetDraftWithMeta
+        ? this.generator.generateAssetDraftWithMeta({ brief, assetType, channel })
         : {
             content: await this.generator.generateAssetDraft({
               brief,
-              assetType: "ad_copy",
-              channel: rec.channel,
+              assetType,
+              channel,
             }),
             providerUsed: this.generator.providerName,
           };
-      assets.push({
+
+    const [adDrafts, landingGenerated, formGenerated] = await Promise.all([
+      Promise.all(
+        selectedRecs.map((rec) =>
+          generateOne("ad_copy", rec.channel).then((gen) => ({ rec, gen }))
+        )
+      ),
+      generateOne("landing_page"),
+      generateOne("registration_form"),
+    ]);
+
+    const assets: CampaignAsset[] = [
+      ...adDrafts.map(({ rec, gen }) => ({
         id: makeId("ast"),
         campaignId,
         recommendationId: rec.id,
-        type: "ad_copy",
+        type: "ad_copy" as const,
         channel: rec.channel,
         title: `${rec.label} Ad Copy`,
-        status: "draft",
-        content: generated.content,
-        generatorProvider: generated.providerUsed,
+        status: "draft" as const,
+        content: gen.content,
+        generatorProvider: gen.providerUsed,
         version: 1,
         approvedAt: null,
         approvedByEmail: null,
         updatedAt: now,
-      });
-    }
-
-    const landingGenerated = this.generator.generateAssetDraftWithMeta
-      ? await this.generator.generateAssetDraftWithMeta({
-          brief,
-          assetType: "landing_page",
-        })
-      : {
-          content: await this.generator.generateAssetDraft({
-            brief,
-            assetType: "landing_page",
-          }),
-          providerUsed: this.generator.providerName,
-        };
-    assets.push({
-      id: makeId("ast"),
-      campaignId,
-      recommendationId: null,
-      type: "landing_page",
-      channel: null,
-      title: "Event Landing Page",
-      status: "draft",
-      content: landingGenerated.content,
-      generatorProvider: landingGenerated.providerUsed,
-      version: 1,
-      approvedAt: null,
-      approvedByEmail: null,
-      updatedAt: now,
-    });
-
-    const formGenerated = this.generator.generateAssetDraftWithMeta
-      ? await this.generator.generateAssetDraftWithMeta({
-          brief,
-          assetType: "registration_form",
-        })
-      : {
-          content: await this.generator.generateAssetDraft({
-            brief,
-            assetType: "registration_form",
-          }),
-          providerUsed: this.generator.providerName,
-        };
-    assets.push({
-      id: makeId("ast"),
-      campaignId,
-      recommendationId: null,
-      type: "registration_form",
-      channel: null,
-      title: "Registration Form",
-      status: "draft",
-      content: formGenerated.content,
-      generatorProvider: formGenerated.providerUsed,
-      version: 1,
-      approvedAt: null,
-      approvedByEmail: null,
-      updatedAt: now,
-    });
+      })),
+      {
+        id: makeId("ast"),
+        campaignId,
+        recommendationId: null,
+        type: "landing_page",
+        channel: null,
+        title: "Event Landing Page",
+        status: "draft",
+        content: landingGenerated.content,
+        generatorProvider: landingGenerated.providerUsed,
+        version: 1,
+        approvedAt: null,
+        approvedByEmail: null,
+        updatedAt: now,
+      },
+      {
+        id: makeId("ast"),
+        campaignId,
+        recommendationId: null,
+        type: "registration_form",
+        channel: null,
+        title: "Registration Form",
+        status: "draft",
+        content: formGenerated.content,
+        generatorProvider: formGenerated.providerUsed,
+        version: 1,
+        approvedAt: null,
+        approvedByEmail: null,
+        updatedAt: now,
+      },
+    ];
 
     await this.store.replaceAssetsForCampaign(campaignId, assets);
     await this.store.updateCampaign({

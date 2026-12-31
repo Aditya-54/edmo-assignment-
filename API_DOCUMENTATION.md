@@ -256,6 +256,11 @@ Returns all audit log entries for the campaign sorted newest-first.
 
 ---
 
+## Storage & Runtime Notes
+
+- **Database:** Uses **Neon Postgres** (Drizzle ORM) when `DATABASE_URL` is configured, and falls back to `./data/edmo-store.json` locally when unset.
+- **Generator:** Uses `TemplateCampaignGenerator` offline by default; when `GENERATOR_PROVIDER=gemini` and `GEMINI_API_KEY` are set, calls `gemini-2.5-flash` in parallel with an 8-second timeout and falls back automatically to `template (fallback)`. Each asset records the actual `generatorProvider` used.
+
 ## Quick `curl` Verification (Role Check Example)
 
 ```bash
