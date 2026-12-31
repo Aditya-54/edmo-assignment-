@@ -14,7 +14,9 @@ export default async function CampaignsPage() {
   }
 
   if (user.role !== "marketing") {
-    return <AccessRestricted user={user} />;
+    return (
+      <AccessRestricted user={user} providerLabel={getActiveProviderLabel()} />
+    );
   }
 
   const store = getStore();

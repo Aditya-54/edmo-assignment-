@@ -2,6 +2,8 @@
 
 Plan admissions campaigns with AI-assisted drafts and human approval.
 
+**Live demo:** [edmo-assignment-alpha.vercel.app](https://edmo-assignment-alpha.vercel.app/)
+
 EDMO 360 turns an event brief into a channel plan, budgets, ad copy, a landing page and a registration form. Nothing launches until every asset passes compliance checks and is approved.
 
 Built for Connected University, a fictional institution. Launches are simulated.

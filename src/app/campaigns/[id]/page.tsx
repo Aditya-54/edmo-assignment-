@@ -16,7 +16,9 @@ export default async function CampaignDetailPage(props: {
   }
 
   if (user.role !== "marketing") {
-    return <AccessRestricted user={user} />;
+    return (
+      <AccessRestricted user={user} providerLabel={getActiveProviderLabel()} />
+    );
   }
 
   const { id } = await props.params;

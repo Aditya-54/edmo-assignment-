@@ -7,9 +7,13 @@ import { AppHeader } from "./AppHeader";
 
 interface AccessRestrictedProps {
   user: SessionUser;
+  providerLabel?: string;
 }
 
-export function AccessRestricted({ user }: AccessRestrictedProps) {
+export function AccessRestricted({
+  user,
+  providerLabel,
+}: AccessRestrictedProps) {
   const [probeResult, setProbeResult] = useState<{
     status: number;
     body: string;
@@ -43,7 +47,7 @@ export function AccessRestricted({ user }: AccessRestrictedProps) {
 
   return (
     <div className="min-h-screen campus-world-bg">
-      <AppHeader user={user} />
+      <AppHeader user={user} providerLabel={providerLabel} />
 
       <main className="mx-auto max-w-2xl px-6 py-20">
         <div className="glass-panel rounded-[2rem] p-8 sm:p-11">
@@ -93,7 +97,7 @@ export function AccessRestricted({ user }: AccessRestrictedProps) {
                   Status {probeResult.status}
                 </span>
               </div>
-              <pre className="overflow-x-auto rounded-2xl border border-borderline/70 bg-white/75 p-4 font-mono text-xs leading-relaxed text-ink/90">
+              <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-2xl border border-borderline/70 bg-white/75 p-4 font-mono text-xs leading-relaxed text-ink/90">
                 {probeResult.body}
               </pre>
             </div>
